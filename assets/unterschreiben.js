@@ -11,14 +11,20 @@
     namen: { name: 'Name of the business', ort: 'Place', druck: 'Name in block letters', unterschrift: 'Signature' },
     fehlt: 'Please fill in: ', kaputt: 'The PDF could not be created just now. Please try again or print the PDF above.',
     titel: 'Declaration of Consent ', unter: ' (signed ', datei: 'consent-', signiert: '-signed.pdf',
-    teilen: ', signed. Please send to ', anhang: 'The signed declaration is attached (', gespeichert: ', just saved).'
+    teilen: ', signed. Please send to ', anhang: 'Please attach the PDF you just saved: ',
+    felder: { name: 'Name', kontakt: 'Contact person', anschrift: 'Address', aus: 'Excluded content', ort: 'Place', druck: 'Name in block letters' },
+    lang: 'Does not fit on the line: ', kuerzen: '. Please shorten it or continue on the next line.',
+    zeichen: 'The PDF cannot show these characters: ', ersetzen: '. Please use plain letters instead, for example '
   } : {
     hilfe: { ort: 'Ort', druck: 'Vorname Nachname, Funktion', aus: 'Leer lassen, wenn keine' },
     aus: 'Ausgenommene Inhalte', hier: 'Hier unterschreiben', weg: 'Löschen', zug: 'Unterschrift mit Finger oder Maus',
     namen: { name: 'Name des Betriebs', ort: 'Ort', druck: 'Name in Druckschrift', unterschrift: 'Unterschrift' },
     fehlt: 'Bitte noch ausfüllen: ', kaputt: 'Das PDF konnte gerade nicht erstellt werden. Bitte noch einmal versuchen oder das PDF oben ausdrucken.',
     titel: 'Einverständniserklärung ', unter: ' (unterschrieben ', datei: 'einverstaendnis-', signiert: '-unterschrieben.pdf',
-    teilen: ', unterschrieben. Bitte an ', anhang: 'Die unterschriebene Erklärung hängt an (', gespeichert: ', eben gespeichert).'
+    teilen: ', unterschrieben. Bitte an ', anhang: 'Bitte das eben gespeicherte PDF anhängen: ',
+    felder: { name: 'Name', kontakt: 'Ansprechperson', anschrift: 'Anschrift', aus: 'Ausgenommene Inhalte', ort: 'Ort', druck: 'Name in Druckschrift' },
+    lang: 'Passt nicht auf die Linie: ', kuerzen: '. Bitte kürzen oder auf der nächsten Zeile weiterschreiben.',
+    zeichen: 'Diese Zeichen kann das PDF nicht darstellen: ', ersetzen: '. Bitte durch einfache Buchstaben ersetzen, zum Beispiel '
   };
   var MONATE = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var heute = new Date(), DATUM = EN ? heute.getDate() + ' ' + MONATE[heute.getMonth()] + ' ' + heute.getFullYear()
@@ -41,7 +47,12 @@
     if (HILFE[f]) i.placeholder = HILFE[f];
     if (f === 'name') i.autocomplete = 'organization';
     z.appendChild(i);
-    if (f === 'ort') { var d = document.createElement('span'); d.className = 'ein__datum'; d.textContent = ', ' + DATUM; z.appendChild(d); }
+    if (f === 'ort') {
+      var d = document.createElement('span'); d.className = 'ein__datum'; d.textContent = ', ' + DATUM; z.appendChild(d);
+      // Platz für das Datum so breit, wie es wirklich ist (englisch länger als deutsch)
+      var platz = (function (i, d) { return function () { if (d.offsetWidth) i.style.paddingRight = (d.offsetWidth + 10) + 'px'; }; })(i, d);
+      platz(); if (document.fonts) document.fonts.ready.then(platz); window.addEventListener('resize', platz);
+    }
     ein[f] = i;
     i.addEventListener('input', function () { feld && feld.classList.remove('fehlt'); veraltet(); });
     i.addEventListener('focus', vorladen, { once: true });
@@ -126,8 +137,8 @@
   }
 
   /* ---- Prüfen, PDF bauen, senden ---- */
-  var datei = null, url = null;
-  function veraltet() { if (!fehler.hidden && fehler.textContent) zeigeFehler(''); if (!datei) return; datei = null; fertig.hidden = true; kErstellen.hidden = false; }
+  var datei = null, url = null, lauf = 0;
+  function veraltet() { lauf++; if (!fehler.hidden && fehler.textContent) zeigeFehler(''); if (!datei) return; datei = null; fertig.hidden = true; kErstellen.hidden = false; }
   function zeigeFehler(t) { fehler.textContent = t; fehler.hidden = !t; }
   function pruefen() {
     var fehlt = [];
@@ -150,8 +161,13 @@
   }
   function haus() { return (SLUG === 'vorlage' && ein.name) ? ein.name.value.trim() : B.dataset.haus; }
 
+  function feldVon(f) { var e = ein[f]; return e && e.closest('.feld'); }
+  function grund(f) { return T.felder[f.replace(/\d+$/, '')] || f; }
+  function einfach(c) { var m = { 'Ł': 'L', 'ł': 'l', 'Đ': 'D', 'đ': 'd', 'Ħ': 'H', 'ħ': 'h' }; return m[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
   kErstellen.addEventListener('click', function () {
     if (!pruefen()) return;
+    var start = lauf;
     kErstellen.setAttribute('aria-busy', 'true');
     Promise.all([vorladen(), zugBild()]).then(function (r) {
       var g = r[0], z = r[1], L = window.PDFLib;
@@ -161,6 +177,8 @@
           var werte = {};
           Object.keys(ein).forEach(function (f) { werte[f] = ein[f].value; });
           werte.ort = ein.ort.value.trim() + ', ' + DATUM;
+          var probleme = Stempel.pruefen(e[0], g.felder, werte);
+          if (probleme.length) throw { probleme: probleme };
           Stempel.stempeln(L, doc, e[0], g.felder, werte, { bild: e[1], b: z.b, h: z.h });
           doc.setTitle(T.titel + haus() + T.unter + DATUM + ')');
           doc.setAuthor(ein.druck.value.trim()); doc.setCreator('Tasty Studios');
@@ -168,13 +186,29 @@
         });
       });
     }).then(function (bytes) {
+      if (start !== lauf) return;   // während des Erstellens geändert: dieses PDF nicht anbieten
       datei = new File([bytes], dateiname(), { type: 'application/pdf' });
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(datei);
       kLaden.href = url; kLaden.setAttribute('download', datei.name);
       kErstellen.hidden = true; fertig.hidden = false;
       fertig.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }).catch(function () {
+    }).catch(function (err) {
+      if (start !== lauf) return;
+      if (err && err.probleme) {
+        var lang = [], zeichen = [];
+        err.probleme.forEach(function (p) {
+          var fe = feldVon(p.f); if (fe) fe.classList.add('fehlt');
+          if (p.art === 'lang') { if (lang.indexOf(grund(p.f)) < 0) lang.push(grund(p.f)); }
+          else p.zeichen.forEach(function (c) { if (zeichen.indexOf(c) < 0) zeichen.push(c); });
+        });
+        var t = [];
+        if (lang.length) t.push(T.lang + lang.join(', ') + T.kuerzen);
+        if (zeichen.length) t.push(T.zeichen + zeichen.join(' ') + T.ersetzen + zeichen.map(function (c) { return c + ' → ' + (einfach(c) || '?'); }).join(', ') + '.');
+        zeigeFehler(t.join(' '));
+        var erstes = feldVon(err.probleme[0].f); if (erstes) erstes.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       zeigeFehler(T.kaputt);
     }).then(function () { kErstellen.removeAttribute('aria-busy'); });
   });
@@ -188,7 +222,7 @@
     }
     kLaden.click();
     setTimeout(function () {
-      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(T.anhang + datei.name + T.gespeichert);
+      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(T.anhang + datei.name);
     }, 400);
   });
 })();

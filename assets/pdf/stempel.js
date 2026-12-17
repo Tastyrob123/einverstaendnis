@@ -29,7 +29,23 @@
     }
   }
 
-  var Stempel = { stempeln: stempeln };
+  // Vor dem Stempeln: Zeichen, die die Schrift nicht hat, und Werte, die auch klein nicht auf ihre Linie passen.
+  // Gibt [{ f: 'anschrift', art: 'zeichen', zeichen: ['Ł'] } | { f, art: 'lang' }] zurück, leer = alles passt.
+  function pruefen(font, felder, werte) {
+    var da = {}, aus = [];
+    font.getCharacterSet().forEach(function (c) { da[c] = 1; });
+    Object.keys(werte).forEach(function (k) {
+      var f = felder[k], t = (werte[k] || '').trim();
+      if (!f || !t) return;
+      var fehlt = [];
+      Array.from(t).forEach(function (c) { var cp = c.codePointAt(0); if (cp > 32 && !da[cp] && fehlt.indexOf(c) < 0) fehlt.push(c); });
+      if (fehlt.length) aus.push({ f: k, art: 'zeichen', zeichen: fehlt });
+      else if (font.widthOfTextAtSize(t, 8) > f.b - 2) aus.push({ f: k, art: 'lang' });
+    });
+    return aus;
+  }
+
+  var Stempel = { stempeln: stempeln, pruefen: pruefen };
   if (typeof module !== 'undefined' && module.exports) module.exports = Stempel;
   else g.Stempel = Stempel;
 })(this);
