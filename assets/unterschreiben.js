@@ -4,9 +4,27 @@
   var B = document.body, SLUG = B.dataset.slug;
   if (!SLUG || !document.getElementById('senden')) return;
   var MAIL = 'robert@tasty-studios.de';
-  var heute = new Date(), DATUM = ('0' + heute.getDate()).slice(-2) + '.' + ('0' + (heute.getMonth() + 1)).slice(-2) + '.' + heute.getFullYear();
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    hilfe: { ort: 'Place', druck: 'First and last name, position', aus: 'Leave empty if none' },
+    aus: 'Excluded content', hier: 'Sign here', weg: 'Clear', zug: 'Signature with finger or mouse',
+    namen: { name: 'Name of the business', ort: 'Place', druck: 'Name in block letters', unterschrift: 'Signature' },
+    fehlt: 'Please fill in: ', kaputt: 'The PDF could not be created just now. Please try again or print the PDF above.',
+    titel: 'Declaration of Consent ', unter: ' (signed ', datei: 'consent-', signiert: '-signed.pdf',
+    teilen: ', signed. Please send to ', anhang: 'The signed declaration is attached (', gespeichert: ', just saved).'
+  } : {
+    hilfe: { ort: 'Ort', druck: 'Vorname Nachname, Funktion', aus: 'Leer lassen, wenn keine' },
+    aus: 'Ausgenommene Inhalte', hier: 'Hier unterschreiben', weg: 'Löschen', zug: 'Unterschrift mit Finger oder Maus',
+    namen: { name: 'Name des Betriebs', ort: 'Ort', druck: 'Name in Druckschrift', unterschrift: 'Unterschrift' },
+    fehlt: 'Bitte noch ausfüllen: ', kaputt: 'Das PDF konnte gerade nicht erstellt werden. Bitte noch einmal versuchen oder das PDF oben ausdrucken.',
+    titel: 'Einverständniserklärung ', unter: ' (unterschrieben ', datei: 'einverstaendnis-', signiert: '-unterschrieben.pdf',
+    teilen: ', unterschrieben. Bitte an ', anhang: 'Die unterschriebene Erklärung hängt an (', gespeichert: ', eben gespeichert).'
+  };
+  var MONATE = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var heute = new Date(), DATUM = EN ? heute.getDate() + ' ' + MONATE[heute.getMonth()] + ' ' + heute.getFullYear()
+    : ('0' + heute.getDate()).slice(-2) + '.' + ('0' + (heute.getMonth() + 1)).slice(-2) + '.' + heute.getFullYear();
   var PFLICHT = ['name', 'ort', 'druck'];
-  var HILFE = { ort: 'Ort', druck: 'Vorname Nachname, Funktion', aus: 'Leer lassen, wenn keine' };
+  var HILFE = T.hilfe;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var box = $('#senden'), fehler = $('.senden__fehler', box), fertig = $('.senden__fertig', box);
   var kErstellen = $('[data-tat=erstellen]', box), kSenden = $('[data-tat=senden]', box), kLaden = $('[data-tat=laden]', box);
@@ -19,7 +37,7 @@
     var feld = z.closest('.feld'), k = feld && $('.feld__k', feld);
     var i = document.createElement('input');
     i.className = 'ein'; i.type = 'text'; i.autocomplete = 'off';
-    i.setAttribute('aria-label', (k && k.textContent.trim()) || 'Ausgenommene Inhalte');
+    i.setAttribute('aria-label', (k && k.textContent.trim()) || T.aus);
     if (HILFE[f]) i.placeholder = HILFE[f];
     if (f === 'name') i.autocomplete = 'organization';
     z.appendChild(i);
@@ -32,10 +50,10 @@
   /* ---- Unterschriftsfeld ---- */
   var zf = $('[data-f=unterschrift]'), cv = document.createElement('canvas'), cx = cv.getContext('2d');
   cv.className = 'zug';
-  var hinweis = document.createElement('span'); hinweis.className = 'zug__hinweis'; hinweis.textContent = 'Hier unterschreiben';
-  var weg = document.createElement('button'); weg.type = 'button'; weg.className = 'zug__weg'; weg.textContent = 'Löschen'; weg.hidden = true;
+  var hinweis = document.createElement('span'); hinweis.className = 'zug__hinweis'; hinweis.textContent = T.hier;
+  var weg = document.createElement('button'); weg.type = 'button'; weg.className = 'zug__weg'; weg.textContent = T.weg; weg.hidden = true;
   zf.appendChild(cv); zf.appendChild(hinweis); zf.appendChild(weg);
-  zf.setAttribute('aria-label', 'Unterschrift mit Finger oder Maus');
+  zf.setAttribute('aria-label', T.zug);
   var striche = [], aktiv = null;
 
   function groesse() {
@@ -116,8 +134,8 @@
     PFLICHT.forEach(function (f) { if (ein[f] && !ein[f].value.trim()) { ein[f].closest('.feld').classList.add('fehlt'); fehlt.push(f); } });
     if (!striche.length) { zf.closest('.feld').classList.add('fehlt'); fehlt.push('unterschrift'); }
     if (fehlt.length) {
-      var namen = { name: 'Name des Betriebs', ort: 'Ort', druck: 'Name in Druckschrift', unterschrift: 'Unterschrift' };
-      zeigeFehler('Bitte noch ausfüllen: ' + fehlt.map(function (f) { return namen[f]; }).join(', ') + '.');
+      var namen = T.namen;
+      zeigeFehler(T.fehlt + fehlt.map(function (f) { return namen[f]; }).join(', ') + '.');
       var erstes = fehlt[0] === 'unterschrift' ? zf : ein[fehlt[0]];
       erstes.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (erstes.focus && fehlt[0] !== 'unterschrift') erstes.focus({ preventScroll: true });
@@ -128,7 +146,7 @@
   function dateiname() {
     var n = SLUG;
     if (SLUG === 'vorlage' && ein.name) n = ein.name.value.trim().toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'betrieb';
-    return 'einverstaendnis-' + n + '-unterschrieben.pdf';
+    return T.datei + n + T.signiert;
   }
   function haus() { return (SLUG === 'vorlage' && ein.name) ? ein.name.value.trim() : B.dataset.haus; }
 
@@ -144,7 +162,7 @@
           Object.keys(ein).forEach(function (f) { werte[f] = ein[f].value; });
           werte.ort = ein.ort.value.trim() + ', ' + DATUM;
           Stempel.stempeln(L, doc, e[0], g.felder, werte, { bild: e[1], b: z.b, h: z.h });
-          doc.setTitle('Einverständniserklärung ' + haus() + ' (unterschrieben ' + DATUM + ')');
+          doc.setTitle(T.titel + haus() + T.unter + DATUM + ')');
           doc.setAuthor(ein.druck.value.trim()); doc.setCreator('Tasty Studios');
           return doc.save();
         });
@@ -157,20 +175,20 @@
       kErstellen.hidden = true; fertig.hidden = false;
       fertig.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).catch(function () {
-      zeigeFehler('Das PDF konnte gerade nicht erstellt werden. Bitte noch einmal versuchen oder das PDF oben ausdrucken.');
+      zeigeFehler(T.kaputt);
     }).then(function () { kErstellen.removeAttribute('aria-busy'); });
   });
 
   kSenden.addEventListener('click', function () {
     if (!datei) return;
-    var betreff = 'Einverständniserklärung ' + haus();
+    var betreff = T.titel + haus();
     if (navigator.canShare && navigator.canShare({ files: [datei] })) {
-      navigator.share({ files: [datei], title: betreff, text: betreff + ', unterschrieben. Bitte an ' + MAIL + '.' }).catch(function () {});
+      navigator.share({ files: [datei], title: betreff, text: betreff + T.teilen + MAIL + '.' }).catch(function () {});
       return;
     }
     kLaden.click();
     setTimeout(function () {
-      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent('Die unterschriebene Erklärung hängt an (' + datei.name + ', eben gespeichert).');
+      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(T.anhang + datei.name + T.gespeichert);
     }, 400);
   });
 })();
