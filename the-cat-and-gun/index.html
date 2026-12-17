@@ -11,11 +11,12 @@
 <link rel="preload" href="../assets/fonts/InstrumentSans-normal-400_600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/erklaerung.css">
 <script src="../assets/auftritt.js" defer></script>
+<script src="../assets/unterschreiben.js" defer></script>
 </head>
-<body>
+<body data-slug="the-cat-and-gun" data-haus="The Cat &amp; Gun Siargao">
 <header class="kopf">
   <a class="marke" href="../"><img src="../assets/anker-creme.svg" alt="" width="26" height="26"><span>Tasty Studios</span></a>
-  <a class="kn" href="einverstaendnis-the-cat-and-gun.pdf" download><span>PDF zum Unterschreiben</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></i></a>
+  <a class="kn" href="einverstaendnis-the-cat-and-gun.pdf" download><span>PDF zum Ausdrucken</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></i></a>
 </header>
 <main>
 <article class="blatt">
@@ -32,8 +33,8 @@
       <div class="partei">
         <h2>Betrieb</h2>
         <div class="feld"><span class="feld__k">Name</span><span class="feld__z"><span class="feld__w">The Cat &amp; Gun Siargao</span></span></div>
-        <div class="feld"><span class="feld__k">Ansprechperson</span><span class="feld__z"></span></div>
-        <div class="feld"><span class="feld__k">Anschrift</span><span class="feld__z"></span><span class="feld__l"></span></div>
+        <div class="feld"><span class="feld__k">Ansprechperson</span><span class="feld__z" data-f="kontakt"></span></div>
+        <div class="feld"><span class="feld__k">Anschrift</span><span class="feld__z" data-f="anschrift"></span><span class="feld__l" data-f="anschrift2"></span></div>
       </div>
       <div class="partei">
         <h2>Erteilt an</h2>
@@ -77,17 +78,30 @@
 
     <section class="ausnahmen s2">
       <h3>Diese Inhalte sind ausgenommen</h3>
-      <div class="feld"><span class="feld__k"></span><span class="feld__z"></span><span class="feld__l"></span><span class="feld__l"></span></div>
+      <div class="feld"><span class="feld__k"></span><span class="feld__z" data-f="aus"></span><span class="feld__l" data-f="aus2"></span><span class="feld__l" data-f="aus3"></span></div>
     </section>
 
     <section class="unterschrift">
       <h3 class="nur-bild">Unterschrift für The Cat &amp; Gun Siargao</h3>
-      <div class="feld"><span class="feld__k">Ort, Datum</span><span class="feld__z"></span></div>
-      <div class="feld"><span class="feld__k">Unterschrift</span><span class="feld__z"></span></div>
-      <div class="feld"><span class="feld__k">Name in Druckschrift, Funktion</span><span class="feld__z"></span></div>
+      <div class="feld"><span class="feld__k">Ort, Datum</span><span class="feld__z" data-f="ort"></span></div>
+      <div class="feld"><span class="feld__k">Unterschrift</span><span class="feld__z" data-f="unterschrift"></span></div>
+      <div class="feld"><span class="feld__k">Name in Druckschrift, Funktion</span><span class="feld__z" data-f="druck"></span></div>
     </section>
 
     <p class="rueck">Bitte unterschrieben an robert@tasty-studios.de zurückschicken.</p>
+
+    <div class="senden nur-bild" id="senden">
+      <p class="senden__satz">Felder ausfüllen und im Feld «Unterschrift» mit dem Finger oder der Maus unterschreiben. Daraus entsteht das unterschriebene PDF zum Zurückschicken.</p>
+      <p class="senden__fehler" role="alert" hidden></p>
+      <button class="kn kn--tinte" type="button" data-tat="erstellen"><span>Unterschreiben</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+      <div class="senden__fertig" hidden>
+        <p>Das unterschriebene PDF ist fertig. Bitte an robert@tasty-studios.de schicken.</p>
+        <div class="senden__knoepfe">
+          <button class="kn kn--tinte" type="button" data-tat="senden"><span>Senden</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i></button>
+          <a class="kn kn--rand" data-tat="laden" href="#" download><span>PDF speichern</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></i></a>
+        </div>
+      </div>
+    </div>
   </div>
 </article>
 </main>

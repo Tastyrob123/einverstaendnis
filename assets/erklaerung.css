@@ -100,6 +100,34 @@ h3{font:500 21px/1.2 var(--titel);letter-spacing:.04em;text-transform:uppercase;
   .band__ts{font-size:12px}
 }
 
+/* ---------- Online unterschreiben (nur Bildschirm) ---------- */
+@media screen{
+  .feld__z[data-f],.feld__l[data-f]{position:relative}
+  .ein{position:absolute;left:0;right:0;bottom:0;height:34px;width:100%;border:0;background:transparent;padding:4px 0 6px;font:500 17px/1.4 var(--sans);color:var(--tinte);outline:none;border-radius:0}
+  .ein::placeholder{color:rgba(11,12,16,.32);font-weight:400}
+  .feld__z[data-f]:focus-within,.feld__l[data-f]:focus-within{border-bottom-color:var(--tinte);box-shadow:0 1px 0 var(--tinte)}
+  .feld__z[data-f=ort] .ein{padding-right:110px}
+  .ein__datum{position:absolute;right:0;bottom:0;height:34px;display:flex;align-items:center;padding:4px 0 6px;font:500 17px/1.4 var(--sans);color:#6a6055;pointer-events:none}
+  .feld__z[data-f=unterschrift]{min-height:132px;padding:0;touch-action:none;cursor:crosshair;background:rgba(255,255,255,.35);border-radius:10px 10px 0 0}
+  .zug{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .zug__hinweis{position:absolute;left:14px;bottom:12px;font:400 15px/1 var(--sans);color:rgba(11,12,16,.38);pointer-events:none}
+  .zug__weg{position:absolute;right:8px;top:8px;border:0;background:var(--papier);border-radius:999px;padding:7px 12px;font:500 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#6a6055;cursor:pointer}
+  .zug__weg[hidden],.zug__hinweis[hidden]{display:none}
+  .feld.fehlt .feld__k{color:var(--rot)}
+  .feld.fehlt .feld__z{border-bottom-color:var(--rot)}
+  .senden{margin-top:30px;padding-top:26px;border-top:1px solid var(--linie-h)}
+  .senden__satz{font-size:16px;line-height:1.6;max-width:44em;margin-bottom:18px}
+  .senden__fehler{font-size:15px;color:#b3261e;margin-bottom:14px}
+  .senden button.kn{border:0;cursor:pointer}
+  .senden [hidden]{display:none!important}
+  .senden__fertig p{font-size:16px;margin:0 0 16px}
+  .senden__fertig[hidden]{display:none}
+  .senden__knoepfe{display:flex;flex-wrap:wrap;gap:12px}
+  .kn--rand{background:transparent;color:var(--tinte);box-shadow:inset 0 0 0 1px rgba(11,12,16,.35)}
+  .kn--rand i{background:var(--tinte);color:var(--papier)}
+  .kn[aria-busy=true]{opacity:.6;pointer-events:none}
+}
+
 /* ---------- Druck / PDF ---------- */
 @page{size:A4;margin:0}
 @media print{
@@ -137,3 +165,4 @@ h3{font:500 21px/1.2 var(--titel);letter-spacing:.04em;text-transform:uppercase;
 .auf.da{opacity:1;transform:none}
 @media print{.auf{opacity:1!important;transform:none!important;transition:none}}
 @media (prefers-reduced-motion:reduce){.auf{opacity:1;transform:none;transition:none}}
+@media print{.ein,.ein__datum,.zug,.zug__hinweis,.zug__weg,.senden{display:none!important}}
